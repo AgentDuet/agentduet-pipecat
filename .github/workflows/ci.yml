@@ -25,6 +25,8 @@ jobs:
         python-version: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false  # nothing here pushes; keeps the token out of artifacts
 
       - uses: astral-sh/setup-uv@v5
         with:
@@ -40,6 +42,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false  # nothing here pushes; keeps the token out of artifacts
 
       - uses: astral-sh/setup-uv@v5
         with:
