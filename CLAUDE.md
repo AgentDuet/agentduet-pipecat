@@ -19,9 +19,23 @@ Commands (uv-managed; no CI yet):
 
 The deliverable is a public package (`pipecat-agentduet`) depending on `agentduet` (the AgentDuet Python SDK, on PyPI) and `pipecat-ai`. Public-repo mechanics are settled (2026-08-12): repo `AgentDuet/agentduet-pipecat`, **BSD-2-Clause** (copyright AgentDuet) — deliberately the same license as `pipecat-ai` so the planned upstream contribution needs no relicensing. Don't change the license without a spec revision.
 
-Releases are cut from `main` by tag; the maintainer uploads with `uv publish` and their own PyPI token (no token lives in CI). `.github/workflows/ci.yml` runs lint + tests on 3.12/3.13 and builds/`twine check`s the distributions on every push and PR.
+Releases go through `.github/workflows/publish.yml` (see "Releasing" below). `.github/workflows/ci.yml` runs lint + tests on 3.12/3.13 and builds/`twine check`s the distributions on every push and PR.
 
 `ruff format` also reformats Python code blocks inside Markdown, which would mangle the spec docs' illustrative sketches — `[tool.ruff.format] exclude = ["*.md"]` prevents that. `ruff check` (the lint gate) is unaffected. Three Python files predate any format gate and would be reformatted; CI runs `ruff check` only, so don't add `ruff format --check` without reformatting them in a separate commit.
+
+## Releasing
+
+`.github/workflows/publish.yml` publishes to PyPI. To release:
+
+1. Merge a pull request that bumps `version` in `pyproject.toml` (a `b` or `rc` suffix makes it a
+   pre-release, e.g. `0.2.0b1`).
+2. Run `gh workflow run publish.yml --ref main`, or "Run workflow" on the Actions tab.
+
+The workflow refuses any ref but `main`, and a version that is already tagged or on PyPI. It
+builds, uploads to PyPI, then creates the `v<version>` tag and the GitHub release with notes
+generated from the merged pull requests. No PyPI token is stored: PyPI trusts this workflow in
+the `pypi` environment (trusted publishing). A version can never be uploaded twice, so a broken
+release is fixed with the next version, not a re-upload.
 
 ## What is being built
 
